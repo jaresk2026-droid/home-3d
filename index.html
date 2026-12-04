@@ -1428,7 +1428,7 @@ function main(THREE) {
       syncCut();
     }
     syncUses();
-    if (r.tip && (st.mode === 'walk' || r.id !== 'entry')) showHint(r.tip);
+    if (r.tip && (st.mode === 'walk' || r.id !== 'entry')) showHint(r.tip); else if (D.rooms.some(q => q.tip && q.tip === hint.textContent)) hint.hidden = true;
   }
 
   // ---------- 指针、键盘 ----------
