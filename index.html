@@ -558,7 +558,7 @@ function main(THREE) {
     // 书房：木色书柜书桌、布艺沙发床、椅子；橙色半透明＝沙发床拉开后占的地方
     wood: std({ map: texWood, color: lin(0xa18b81), roughness: 0.6 }), fab: std({ color: lin(0x8e9a8c), roughness: 0.9 }),
     fab2: std({ color: lin(0x3a3e43), roughness: 0.8 }),
-    walnut: std({ map: texWood, color: lin(0x937c70), roughness: 0.55 }),      // 第 38 版：中等深浅的胡桃木（柜子以深色为主，但不要太深） fab3: std({ color: lin(0xd8cdbb), roughness: 0.95 }),
+    walnut: std({ map: texWood, color: lin(0x937c70), roughness: 0.55 }),      /* 第 38 版：中等深浅的胡桃木（柜子以深色为主，但不要太深）；第 41 版：改成块注释，免得把同一行后面的 fab3 也注释掉 */ fab3: std({ color: lin(0xd8cdbb), roughness: 0.95 }),
     wood2: std({ color: lin(0x4a3a30), roughness: 0.7 }), led: new THREE.MeshBasicMaterial({ color: lin(0xfff3d9), toneMapped: false }),
     fire: std({ color: lin(0xb4bbbe), roughness: 0.55, metalness: 0.1 }), fire2: std({ color: lin(0x858e93), roughness: 0.55, metalness: 0.1 }),   // 门外走廊的防火门、门框
     peg: std({ map: pegTex('#d9c4a3', 32), roughness: 0.7 }), peg2: std({ map: pegTex('#efe7d8', 40), roughness: 0.7 }),
