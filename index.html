@@ -416,9 +416,9 @@ function main(THREE) {
       }
     });
   }
-  const texGloss = tiles(1.5, 750, 1500, 0, '#8e8070', 1.5, 101, (g, x, y, w, h, r) => {      // 第 46 版：客厅亮面砖 750×1500（小红书那篇）：深一点的暖灰（三种颜色里的第三种），很淡的云纹
+  const texGloss = tiles(1.5, 750, 1500, 0, '#95897f', 1.5, 101, (g, x, y, w, h, r) => {      // 第 46 版：客厅亮面砖 750×1500（小红书那篇）：奶咖灰（偏灰一点：米黄色的砖一开暖光就显得很黄），很淡的云纹
     const v = Math.round((r() - 0.5) * 5);
-    g.fillStyle = 'rgb(' + (192 + v) + ',' + (172 + v) + ',' + (150 + v) + ')'; g.fillRect(x, y, w, h);
+    g.fillStyle = 'rgb(' + (189 + v) + ',' + (177 + v) + ',' + (167 + v) + ')'; g.fillRect(x, y, w, h);
     blots(g, r, x, y, w, h, 18, 40, 190, 0.025, 0.04, '140,130,118', '250,248,244');
     g.lineCap = 'round';
     for (let n = 0; n < 3; n++) {
@@ -1189,7 +1189,7 @@ function main(THREE) {
           '  vec3 rc = texture2D(tRefl, ru).rgb * 0.36 + (texture2D(tRefl, ru + vec2(0.0015, 0.0)).rgb + texture2D(tRefl, ru - vec2(0.0015, 0.0)).rgb',
           '    + texture2D(tRefl, ru + vec2(0.0, 0.002)).rgb + texture2D(tRefl, ru - vec2(0.0, 0.002)).rgb) * 0.16;',
           '  float cv = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);',
-          '  float fr = (0.10 + 0.75 * pow(1.0 - cv, 2.0)) * smoothstep(0.367, 0.458, diffuseColor.r);',
+          '  float fr = (0.10 + 0.75 * pow(1.0 - cv, 2.0)) * smoothstep(0.380, 0.454, diffuseColor.r);',
           '  outgoingLight = outgoingLight * (1.0 - fr) + rc * fr;',
           '}',
           '#include <output_fragment>'].join('\n'));
