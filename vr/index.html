@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>02户型 VR 看房</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="02户型装修方案的 360° 效果图：拖动看四周，点地上的圆圈走到下一个房间。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b1c13'/%3E%3Cpath d='M7 16l9-8 9 8v9H7z' fill='%23f0b352'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1c13">
+<style>
+:root { color-scheme: dark; --wood: #2b1c13; --cream: #f7efe2; --amber: #f0b352; --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); --l: max(16px, env(safe-area-inset-left, 0px)); --r: max(16px, env(safe-area-inset-right, 0px)); }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--wood); color: var(--cream); font: 15px/1.4 -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#c.drag { cursor: grabbing; } #c.hit { cursor: pointer; }
+
+#top { position: fixed; z-index: 3; top: calc(var(--t) + 14px); left: var(--l); right: var(--r); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
+#where { text-shadow: 0 1px 10px rgba(20, 12, 6, .75), 0 0 2px rgba(20, 12, 6, .6); }
+#name { display: block; font-size: 28px; line-height: 1.15; font-weight: 700; }
+#sub { font-size: 14px; }
+#tools { display: flex; gap: 6px; pointer-events: auto; }
+#tools button { width: 56px; height: 56px; padding: 7px 0 0; border-radius: 14px; background: rgba(43, 28, 19, .82); font-size: 13px; line-height: 1; display: grid; justify-items: center; align-content: start; gap: 5px; }
+#tools button[aria-pressed="true"] { background: var(--amber); color: #2b1c13; }
+#tools svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+#marks { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+#marks button { position: absolute; left: 0; top: 0; pointer-events: auto; min-height: 34px; padding: 6px 13px; border-radius: 17px; background: rgba(43, 28, 19, .86); font-size: 15px; font-weight: 600; white-space: nowrap; will-change: transform; }
+#marks button::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 14px; margin-left: -1px; background: rgba(43, 28, 19, .7); }
+#marks button:hover, #marks button.on { background: var(--amber); color: #2b1c13; }
+
+#strip { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; padding: 34px var(--r) calc(var(--b) + 14px) var(--l); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; background: linear-gradient(transparent, rgba(30, 19, 12, .72)); }
+#strip::-webkit-scrollbar { display: none; }
+#strip button { flex: none; scroll-snap-align: center; position: relative; width: 108px; height: 72px; padding: 0; border-radius: 10px; overflow: hidden; background: #4a3324; }
+#strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#strip span { position: absolute; inset: auto 0 0; padding: 14px 4px 5px; font-size: 13px; line-height: 1.1; font-weight: 600; text-align: center; background: linear-gradient(transparent, rgba(24, 14, 8, .85)); }
+#strip button[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--amber); }
+#strip button[aria-current="true"] img { opacity: .82; }
+#strip button[aria-current="true"] span { color: var(--amber); }
+
+#plan { position: fixed; z-index: 3; right: var(--r); bottom: calc(var(--b) + 104px); width: min(364px, calc(100vw - 32px)); padding: 12px; border-radius: 16px; background: #fbf5ea; box-shadow: 0 10px 34px rgba(20, 12, 6, .45); }
+#plan svg { display: block; width: 100%; height: auto; }
+#plan .rm { cursor: pointer; } #plan .rm polygon, #plan .rm rect { fill: #fff; } #plan .rm:hover rect { fill: #f6e2bd; } #plan .rm.on rect { fill: #f0b352; }
+#plan text { font-size: 70px; font-weight: 600; fill: #3a2618; text-anchor: middle; pointer-events: none; }
+#plan .w { fill: #3a2618; } #plan .g { fill: #9fb4ba; }
+
+#tip { position: fixed; z-index: 2; left: 50%; bottom: calc(var(--b) + 116px); transform: translateX(-50%); margin: 0; padding: 10px 18px; border-radius: 22px; background: rgba(43, 28, 19, .86); font-size: 15px; width: max-content; max-width: calc(100vw - 32px); text-align: center; text-wrap: balance; transition: opacity .5s; pointer-events: none; }
+#tip.off { opacity: 0; }
+#boot { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--wood); transition: opacity .5s; text-align: center; padding: 24px; }
+#boot b { font-size: 32px; line-height: 1.1; } #boot.off { opacity: 0; pointer-events: none; }
+[hidden] { display: none !important; }
+body.bare #top, body.bare #strip, body.bare #marks, body.bare #plan { display: none; }
+@media (max-width: 600px) { #name { font-size: 24px; } #tools button { width: 52px; height: 54px; } #tools { gap: 5px; } #strip button { width: 92px; height: 62px; } #strip { gap: 7px; } #plan { bottom: calc(var(--b) + 94px); } #tip { bottom: calc(var(--b) + 104px); font-size: 14px; padding: 9px 15px; } }
+@media (max-width: 600px) and (min-height: 481px) { #tools.col { flex-direction: column; } #tools.col #bNight { order: 9; } }      /* 手机竖着拿：按钮在右边排一列，“晚上”放最后，没有夜景的房间少了它别的按钮也不挪位 */
+@media (max-height: 480px) { #strip { padding-top: 20px; padding-bottom: calc(var(--b) + 8px); } #strip button { width: 78px; height: 50px; } #plan { top: calc(var(--t) + 78px); bottom: auto; width: min(300px, 46vw); } #plan svg { max-height: calc(100vh - 170px); } #tip { bottom: calc(var(--b) + 76px); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="360 度全景画面，拖动可以看四周"></canvas>
+<div id="marks"></div>
+<header id="top">
+  <div id="where"><b id="name">客厅</b><span id="sub">02户型</span></div>
+  <div id="tools">
+    <button id="bNight" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500Z"/></svg><span>晚上</span></button>
+    <button id="bPlan" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 11h7V4M11 20v-5M20 13h-5"/></svg><span>平面图</span></button>
+    <button id="bGyro" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9c-1.300 2-1.300 4 0 6M20 9c1.300 2 1.300 4 0 6"/></svg><span>跟着转</span></button>
+    <button id="bVR" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3.500l-1.700-2.600a2.200 2.200 0 0 0-3.600 0L8.500 18H5a2 2 0 0 1-2-2z"/></svg><span>VR眼镜</span></button>
+    <button id="bFull" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>全屏</span></button>
+  </div>
+</header>
+<section id="plan" aria-label="平面图，点房间可以跳过去" hidden></section>
+<nav id="strip" aria-label="房间"></nav>
+<p id="tip">拖动看四周，点地上的圆圈走过去</p>
+<div id="boot"><b>02户型 VR 看房</b><span id="bootMsg">正在打开…</span></div>
+<script>
+const VRDATA = {};                                   /* 本地双击打开时，图片从 local/*.js 里读 */
+const DATA = {"eye":1.5,"dir":"","face":2048,"ext":"webp","rooms":[{"id":"living","name":"客厅","area":19.4,"at":[7.3,8.75],"yaw":100,"pitch":-6,"box":[5.5,2.27,10.33,13.05,2.88],"links":[["dining",8.85,5.45],["balcony",8.55,11.25],["hall",5.95,6.12]],"night":1,"poly":[[550,647,1033,1049]],"lab":[791,848],"tag":["客厅"]},{"id":"dining","name":"餐厅","area":20.3,"at":[8.95,5.15],"yaw":292,"pitch":-6,"box":[5.5,2.27,10.33,13.05,2.88],"links":[["living",7.55,8.35],["entry",8.72,3.02],["kitchen",7.88,2.95],["hall",5.95,6.12],["closet",10.12,5.95]],"night":1,"poly":[[550,226,1033,647]],"lab":[791,436],"tag":["餐厅"]},{"id":"entry","name":"玄关","area":2.5,"at":[9.45,1.95],"yaw":338,"pitch":-5,"box":[8.72,0.71,10.34,6.4,2.88],"links":[["dining",8.62,3.85],["slab",10.12,2.72]],"night":0,"poly":[[872,71,1034,226]],"lab":[953,149],"tag":["玄关"]},{"id":"kitchen","name":"厨房","area":7.7,"at":[6.75,1.36],"yaw":18,"pitch":-9,"box":[4.88,0.1,8.62,2.16,2.58],"links":[["dining",7.42,2.72],["service",5.12,1.12]],"night":0,"poly":[[488,10,862,216]],"lab":[675,113],"tag":["厨房"]},{"id":"service","name":"生活阳台","area":3.0,"at":[3.92,0.86],"yaw":222,"pitch":-30,"box":[3.22,0.1,4.67,2.15,2.88],"links":[["kitchen",5.05,1.14]],"night":0,"poly":[[322,10,467,215]],"lab":[394,113],"tag":["生活","阳台"]},{"id":"balcony","name":"南阳台","area":11.6,"at":[8.75,11.45],"yaw":256,"pitch":-10,"box":[5.44,6.4,9.78,13.05,2.88],"links":[["living",7.62,9.3]],"night":0,"poly":[[544,1070,1039,1305]],"lab":[792,1188],"tag":["南阳台"]},{"id":"master","name":"主卧","area":13.2,"at":[14.38,8.45],"yaw":62,"pitch":-6,"box":[13.77,5.35,17.33,10.4,2.88],"links":[["closet",14.42,6.45],["french",15.75,9.22]],"night":1,"poly":[[1436,535,1741,649],[1377,649,1741,915]],"lab":[1559,782],"tag":["主卧"]},{"id":"french","name":"梳妆区","area":4.9,"at":[15.85,9.32],"yaw":198,"pitch":-15,"box":[13.77,5.35,17.33,10.4,2.88],"links":[["master",14.55,8.55]],"night":0,"poly":[[1377,915,1741,1049]],"lab":[1559,982],"tag":["梳妆区"]},{"id":"closet","name":"衣帽间","area":11.4,"at":[13.42,5.18],"yaw":272,"pitch":-13,"box":[10.55,4.1,14.36,10.4,2.88],"links":[["master",14.52,6.35],["masterBath",14.86,4.72],["lounge",12.45,7.05],["dining",10.95,5.95]],"night":0,"poly":[[1055,349,1436,648]],"lab":[1245,498],"tag":["衣帽间"]},{"id":"lounge","name":"起居书房","area":12.1,"at":[12.66,9.05],"yaw":250,"pitch":-6,"box":[10.55,4.1,13.3,10.7,2.88],"links":[["closet",12.55,6.72]],"night":1,"poly":[[1055,648,1355,1049]],"lab":[1205,848],"tag":["起居书房"]},{"id":"masterBath","name":"主卫","area":5.1,"at":[15.72,4.72],"yaw":352,"pitch":-11,"box":[14.46,3.5,17.4,5.24,2.58],"links":[["closet",14.2,4.72]],"night":0,"poly":[[1446,350,1740,524]],"lab":[1593,437],"tag":["主卫"]},{"id":"hall","name":"公卫洗手区","area":null,"at":[4.72,5.78],"yaw":14,"pitch":-6,"box":[3.68,4.37,5.4,6.47,2.88],"links":[["living",6.7,6.72],["dining",6.42,5.42],["bath",4.93,4.72],["bedW",3.93,5.92],["bedSW",4.18,6.95]],"night":0,"poly":[[368,437,539,525],[368,525,550,647]],"lab":[459,586],"tag":["过道"]},{"id":"bath","name":"公卫","area":4.7,"at":[4.78,3.72],"yaw":12,"pitch":-12,"box":[3.68,2.38,5.39,4.28,2.58],"links":[["hall",4.92,4.68]],"night":0,"poly":[[368,238,528,319],[368,319,539,428]],"lab":[454,374],"tag":["公卫"]},{"id":"bedSW","name":"长辈房","area":15.0,"at":[2.95,7.6],"yaw":234,"pitch":-6,"box":[0.15,6.58,3.57,10.49,2.88],"links":[["bathSW",4.02,7.42],["hall",4.22,6.78]],"night":0,"poly":[[15,658,357,1049],[368,658,528,760]],"lab":[186,854],"tag":["长辈房"]},{"id":"bathSW","name":"长辈房卫生间","area":4.5,"at":[4.22,8.6],"yaw":96,"pitch":-12,"box":[3.68,7.71,5.28,10.49,2.58],"links":[["bedSW",4.16,7.52]],"night":0,"poly":[[368,771,528,1049]],"lab":[448,910],"tag":["卫"]},{"id":"bedW","name":"客房","area":10.2,"at":[2.35,5.62],"yaw":310,"pitch":-6,"box":[0.14,3.49,3.58,6.47,2.88],"links":[["hall",3.28,5.9]],"night":0,"poly":[[14,349,358,647]],"lab":[186,498],"tag":["客房"]},{"id":"slab","name":"多功能房","area":15.2,"at":[12.7,1.85],"yaw":8,"pitch":-9,"box":[10.54,0.1,15.32,3.28,2.88],"links":[["entry",11.0,2.66]],"night":0,"poly":[[1054,10,1532,328]],"lab":[1293,169],"tag":["多功能房"]}],"plan":{"view":[-77,-41,1847,1379],"wall":"M-67 400H-6V412H-67ZM-67 597H-6V607H-67ZM-66 401H-6V412H-66ZM-66 597H-6V608H-66ZM-6 328H197V349H-6ZM-6 349H14V412H-6ZM-6 597H14V647H-6ZM-6 647H14V1070H-6ZM-6 1049H75V1070H-6ZM14 647H376V658H14ZM64 1070H75V1131H64ZM197 329H346V349H197ZM300 -11H545V10H300ZM317 1049H401V1070H317ZM317 1070H327V1131H317ZM317 1070H328V1131H317ZM346 215H550V238H346ZM346 238H368V268H346ZM346 329H368V349H346ZM357 760H378V771H357ZM357 771H368V1049H357ZM358 349H368V545H358ZM358 636H368V647H358ZM368 238H428V258H368ZM368 428H454V437H368ZM368 515H423V525H368ZM457 760H528V771H457ZM464 647H528V658H464ZM467 10H488V21H467ZM467 152H488V215H467ZM493 1049H528V1070H493ZM508 990H528V1049H508ZM518 1295H574V1326H518ZM523 -31H545V-11H523ZM528 238H550V278H528ZM528 278H550V319H528ZM528 647H550V1038H528ZM528 1038H610V1070H528ZM534 428H539V437H534ZM539 319H550V515H539ZM539 515H550V525H539ZM545 -10H872V10H545ZM550 216H590V226H550ZM791 216H862V227H791ZM862 -10H872V227H862ZM872 51H893V71H872ZM972 1039H1055V1070H972ZM1008 1296H1064V1328H1008ZM1013 51H1034V71H1013ZM1033 328H1241V349H1033ZM1033 349H1055V412H1033ZM1033 412H1055V545H1033ZM1033 648H1055V1039H1033ZM1034 -21H1331V10H1034ZM1034 10H1054V227H1034ZM1034 316H1054V328H1034ZM1034 1070H1055V1132H1034ZM1044 1070H1055V1132H1044ZM1241 329H1532V350H1241ZM1295 1049H1377V1070H1295ZM1295 1070H1306V1132H1295ZM1331 -11H1492V10H1331ZM1355 648H1377V1070H1355ZM1377 915H1417V937H1377ZM1377 937H1405V962H1377ZM1436 350H1446V433H1436ZM1436 512H1446V535H1436ZM1446 524H1740V535H1446ZM1492 -31H1553V10H1492ZM1532 10H1553V31H1532ZM1532 257H1553V276H1532ZM1532 276H1553V328H1532ZM1532 328H1760V350H1532ZM1678 350H1740V371H1678ZM1679 915H1760V937H1679ZM1704 1039H1760V1071H1704ZM1740 350H1760V405H1740ZM1740 499H1760V730H1740ZM1741 730H1760V937H1741ZM1377 648L1459 535L1453 531L1371 644Z","glass":"M-64 412H-56V597H-64ZM75 1120H317V1130H75ZM309 7H315V229H309ZM309 223H349V229H309ZM352 268H362V329H352ZM401 1055H493V1064H401ZM473 21H482V72H473ZM534 1070H544V1295H534ZM536 1067H542V1298H536ZM571 1307H1011V1313H571ZM574 1306H1008V1314H574ZM1040 1132H1049V1296H1040ZM1041 1128H1047V1298H1041ZM1055 1121H1295V1130H1055ZM1374 1059H1707V1065H1374ZM1377 1050H1704V1058H1377ZM1538 31H1547V257H1538ZM1746 405H1755V499H1746ZM1746 937H1755V1039H1746Z"}};
+</script>
+<script>
+{
+/* DATA = { eye 眼高, rooms: [{ id, name, area, at: [x, z], yaw、pitch 一进来朝哪看, box 房间盒子 [x0, z0, x1, z1, 顶高], links: [[去哪, x, z]], night }], plan: 平面图 }
+   坐标：米，x 向东、z 向南、y 向上；朝向：0 = 图纸上方，顺时针（度）。六个面的顺序：右 左 上 下 前 后（+x -x +y -y +z -z） */
+const $ = id => document.getElementById(id), LOCAL = location.protocol === 'file:', F6 = ['px', 'nx', 'py', 'ny', 'pz', 'nz'], RAD = Math.PI / 180;
+const ROOM = new Map(DATA.rooms.map(r => [r.id, r])), EYE = DATA.eye, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t), step = (a, b, v) => ease(clamp((v - a) / (b - a), 0, 1)), wrap = a => ((a + 180) % 360 + 360) % 360 - 180;
+const canvas = $('c'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, xrCompatible: true }) || canvas.getContext('webgl', { antialias: false, alpha: false, xrCompatible: true });
+
+/* ---------- 画面：每个像素往外看一条线，落在房间盒子的哪一点，就取全景上那一点的颜色；走动时眼睛在盒子里移动，墙和地会跟着变，像真的走过去 ---------- */
+const VS = 'attribute vec2 p; varying vec2 v; void main() { v = p; gl_Position = vec4(p, 0.0, 1.0); }';
+const FS = `precision highp float; varying vec2 v;
+uniform samplerCube A, B; uniform float mixv; uniform vec2 off, scl; uniform vec3 rx, uy, fz, eA, eB, a0, a1, b0, b1; uniform vec4 ring[8]; uniform float eyeh, ringA, dot0;
+vec3 inBox(vec3 d, vec3 e, vec3 lo, vec3 hi) { vec3 i = 1.0 / d, t = max((lo - e) * i, (hi - e) * i); return e + d * max(min(min(t.x, t.y), t.z), 0.05); }
+void main() {
+  vec3 d = normalize(rx * ((v.x + off.x) * scl.x) + uy * ((v.y + off.y) * scl.y) + fz);
+  vec3 c = textureCube(A, dot(eA, eA) > 0.0 ? inBox(d, eA, a0, a1) : d).rgb;
+  if (mixv > 0.0) c = mix(c, textureCube(B, dot(eB, eB) > 0.0 ? inBox(d, eB, b0, b1) : d).rgb, mixv);
+  if (ringA > 0.0 && d.y < -0.03) {                       /* 地上的圆圈 */
+    vec2 q = d.xz * (eyeh / -d.y); float L = length(q), aa = 0.004 + 0.0035 * L;
+    for (int i = 0; i < 8; i++) {
+      if (ring[i].z <= 0.0) continue;
+      float R = ring[i].z, r = distance(q, ring[i].xy), on = ring[i].w;
+      if (r > R * 1.6) continue;
+      float disc = 1.0 - smoothstep(R - aa, R + aa, r), hole = 1.0 - smoothstep(R * 0.80 - aa, R * 0.80 + aa, r), core = 1.0 - smoothstep(R * 0.30 - aa, R * 0.30 + aa, r), glow = (1.0 - smoothstep(R, R * 1.45, r)) * (1.0 - disc);
+      vec3 hot = vec3(0.94, 0.70, 0.32), ink = vec3(0.17, 0.10, 0.06), lit = mix(vec3(1.0, 0.98, 0.94), hot, step(0.001, on));
+      c = mix(c, ink, 0.30 * glow * ringA); c = mix(c, mix(ink, hot, min(on, 1.0) * 0.75), (0.34 + 0.26 * min(on, 1.0)) * hole * ringA); c = mix(c, lit, max(disc - hole, core) * ringA);
+    }
+  }
+  if (dot0 > 0.0) { float r = length(d - normalize(fz)); c = mix(c, vec3(1.0), (1.0 - smoothstep(0.006, 0.008, r)) * 0.9); }
+  gl_FragColor = vec4(c, 1.0);
+}`;
+let prog, U;
+function setup() {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  U = {}; for (const n of ['A', 'B', 'mixv', 'off', 'scl', 'rx', 'uy', 'fz', 'eA', 'eB', 'a0', 'a1', 'b0', 'b1', 'ring', 'eyeh', 'ringA', 'dot0']) U[n] = gl.getUniformLocation(prog, n);
+  gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); gl.uniform1f(U.eyeh, EYE); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+}
+function newCube() { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_CUBE_MAP, k, v); return t; }
+function face(t, i, src) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t); gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); }
+
+/* ---------- 图片：先用一条小图（六个面各 256 像素）马上显示，再换高清 ---------- */
+const jobs = new Map();
+const grab = async (src, sig, low) => {
+  const c = new AbortController(), stop = () => c.abort(), clock = setTimeout(stop, 60000); if (sig) { if (sig.aborted) stop(); sig.addEventListener('abort', stop); }
+  try { const r = await fetch(src, low ? { signal: c.signal, priority: 'low' } : { signal: c.signal }); if (!r.ok) throw Error(r.status); return await r.blob(); } finally { clearTimeout(clock); if (sig) sig.removeEventListener('abort', stop); }
+};
+const image = async (src, sig, left = 3) => {          /* 先把文件读下来再解码；网络断断续续时自动再试几次；人走开了（sig）就停 */
+  let u = src;
+  try {
+    if (!LOCAL) { u = URL.createObjectURL(await grab(src, sig)); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    return await new Promise((ok, no) => { const m = new Image(); m.decoding = 'async'; m.onload = () => (m.decode ? m.decode().catch(() => { }) : Promise.resolve()).then(() => ok(m)); m.onerror = () => no(Error('图片没有加载出来')); m.src = u; });
+  } catch (e) { if (!left || (sig && sig.aborted)) throw e; await new Promise(r => setTimeout(r, 500 * Math.pow(2, 3 - left))); return image(src, sig, left - 1); }
+};
+const localData = key => { let j = jobs.get(key); if (!j) jobs.set(key, j = new Promise((ok, no) => { const s = document.createElement('script'); s.src = DATA.dir + 'local/' + key + '.js'; s.onload = () => ok(VRDATA[key]); s.onerror = no; document.head.append(s); })); return j; };
+const preUrl = async key => LOCAL ? 'data:image/jpeg;base64,' + (await localData(key)).p : DATA.dir + 'pre/' + key + '.' + DATA.ext;
+const panoUrl = (key, i) => DATA.dir + 'pano/' + key + '_' + F6[i] + '.' + DATA.ext;
+const small = new Map(), strips = new Map();          /* 小图立方体和小图本身，全部留着（每个不到 2 MB） */
+async function preCube(key) {
+  if (small.has(key)) return small.get(key);
+  const p = (async () => { const m = await image(await preUrl(key)), t = newCube(), k = document.createElement('canvas'); strips.set(key, m); k.width = k.height = 256; const g = k.getContext('2d'); for (let i = 0; i < 6; i++) { g.drawImage(m, i * 256, 0, 256, 256, 0, 0, 256, 256); face(t, i, k); } return t; })();
+  small.set(key, p); p.catch(() => small.delete(key)); return p;
+}
+const wide = document.createElement('canvas');         /* 六个面必须一样大：小图、按原来像素存的地面和天花，都先放大到 DATA.face */
+function fit(src, x, w) { const N = DATA.face; if (w === N) return src; if (wide.width !== N) wide.width = wide.height = N; const g = wide.getContext('2d', { alpha: false }); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, 0, w, w, 0, 0, N, N); return wide; }
+const beat = () => new Promise(ok => { const c = setTimeout(ok, 80); requestAnimationFrame(() => { clearTimeout(c); ok(); }); });      /* 等一帧；戴头显时网页的帧会停，所以另外计时 */
+
+/* ---------- 状态 ---------- */
+let ctl = null, have = 0, want = 0;                    /* ctl 停下载用；have 眼前这个房间换上了几张高清 */
+let cur = null, night = false, texA = null, bigA = null, move = null, token = 0, yaw = 100, pitch = -6, zoom = 1, vYaw = 0, vPitch = 0, dirty = true, basis = null, hover = -1, spin = !calm, ringIn = 0, ready = false;
+let tipT = 0; const say = (s, ms) => { const p = $('tip'); p.textContent = s; p.className = ''; clearTimeout(tipT); tipT = setTimeout(() => p.className = 'off', ms); };
+const key = (id, n) => (n && ROOM.get(id).night ? 'n_' : '') + id;
+const fovV = () => { const a = canvas.clientWidth / canvas.clientHeight; return clamp((a < 1 ? 84 : a > 1.9 ? 64 : 74) * zoom, 28, 104); };
+const tall = () => canvas.clientWidth < canvas.clientHeight ? 5 : 0;                /* 竖屏看得高，往下压一点 */
+const setBasis = () => { if (gyro.on && gyro.q) { basis = gyro.basis(); yaw = Math.atan2(basis.f[0], -basis.f[2]) / RAD; pitch = Math.asin(clamp(basis.f[1], -1, 1)) / RAD; return; } const y = yaw * RAD, p = pitch * RAD, sy = Math.sin(y), cy = Math.cos(y), sp = Math.sin(p), cp = Math.cos(p); basis = { f: [sy * cp, sp, -cy * cp], r: [cy, 0, sy], u: [-sy * sp, cp, cy * sp] }; };
+const boxOf = r => [[r.box[0] - r.at[0], -EYE, r.box[1] - r.at[1]], [r.box[2] - r.at[0], r.box[4] - EYE, r.box[3] - r.at[1]]];
+const ringR = (x, z) => 0.21 + 0.030 * Math.hypot(x, z);
+
+function draw(view) {                                 /* view = 戴眼镜时每只眼睛自己的画面 */
+  const r = ROOM.get(cur), b = view ? view.basis : basis, W = view ? view.w : canvas.width, H = view ? view.h : canvas.height; gl.viewport(view ? view.x : 0, view ? view.y : 0, W, H);
+  const t = Math.tan(fovV() * RAD / 2); gl.uniform2f(U.scl, view && view.scl ? view.scl[0] : t * W / H, view && view.scl ? view.scl[1] : t); gl.uniform2f(U.off, view && view.off ? view.off[0] : 0, view && view.off ? view.off[1] : 0);
+  gl.uniform3fv(U.rx, b.r); gl.uniform3fv(U.uy, b.u); gl.uniform3fv(U.fz, b.f);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_CUBE_MAP, texA); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_CUBE_MAP, move ? move.tex : texA);
+  let eA = [0, 0, 0], eB = [0, 0, 0], m = 0;
+  if (move) { m = move.mix; if (move.walk) { eA = [move.x - r.at[0], 0, move.z - r.at[1]]; const q = ROOM.get(move.to); eB = [move.x - q.at[0], 0, move.z - q.at[1]]; const [lo, hi] = boxOf(q); gl.uniform3fv(U.b0, lo); gl.uniform3fv(U.b1, hi); } }
+  const [lo, hi] = boxOf(r); gl.uniform3fv(U.a0, lo); gl.uniform3fv(U.a1, hi); gl.uniform3fv(U.eA, eA); gl.uniform3fv(U.eB, eB); gl.uniform1f(U.mixv, m);
+  const still = !move || move.keep, R = new Float32Array(32); if (still) r.links.forEach((k, i) => { const x = k[1] - r.at[0], z = k[2] - r.at[1]; R.set([x, z, ringR(x, z), i === hover ? (gaze.on ? 0.2 + gaze.t : 1) : 0], i * 4); });
+  gl.uniform4fv(U.ring, R); gl.uniform1f(U.ringA, still ? ringIn : 0); gl.uniform1f(U.dot0, gaze.on ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/* ---------- 走过去 / 跳过去 ---------- */
+async function go(id, how) {
+  const to = ROOM.get(id); if (!to || (id === cur && how !== 'night') || (move && move.walk)) return;
+  const mine = ++want, k = key(id, night), from = cur ? ROOM.get(cur) : null, link = from && from.links.find(q => q[0] === id), walkable = how === 'walk' && link && !calm;
+  let tex; try { tex = await preCube(k); } catch (e) { if (mine !== want) return; if (!cur) $('bootMsg').textContent = '图片没有加载出来，检查一下网络再刷新'; else sub('这个房间没有加载出来，再点一次试试'); return; }
+  if (mine !== want) return;
+  const me = ++token; if (ctl) ctl.abort(); if (move && move.keep) { move.done(); move = null; }
+  hover = -1; spin = spin && !cur;
+  if (!cur) { cur = id; texA = tex; ready = true; if (how !== 'keep') { yaw = to.yaw; pitch = to.pitch - tall(); } arrive(id, me); $('boot').className = 'off'; setTimeout(() => $('boot').hidden = true, 600); say('拖动看四周，点地上的圆圈走过去', 7000); thumbs(); dirty = true; return; }
+  if (how !== 'night') $('tip').className = 'off';
+  const y0 = yaw, p0 = pitch, y1 = how === 'jump' ? to.yaw : yaw, p1 = how === 'jump' ? to.pitch - tall() : clamp(pitch, -20, 8);
+  move = { to: id, tex, walk: walkable, t: 0, ms: walkable ? clamp(620 + 170 * Math.hypot(to.at[0] - from.at[0], to.at[1] - from.at[1]), 800, 1500) : how === 'night' ? 700 : 420, mix: 0, x: from.at[0], z: from.at[1], done: () => { cur = id; if (bigA) { gl.deleteTexture(bigA); bigA = null; } texA = tex; if (how === 'jump' && !gyro.on) { yaw = y1; pitch = p1; vYaw = vPitch = 0; } arrive(id, me); },
+    tick(t) { if (walkable) { const e = ease(t), cx = link[1], cz = link[2]; this.x = lerp(lerp(from.at[0], cx, e), lerp(cx, to.at[0], e), e); this.z = lerp(lerp(from.at[1], cz, e), lerp(cz, to.at[1], e), e); this.mix = step(0.30, 0.78, t); if (!gyro.on) pitch = lerp(p0, p1, e); } else this.mix = ease(t); } };
+  $('marks').textContent = ''; dirty = true; label(id);
+}
+const thumbs = () => { for (const m of $('strip').querySelectorAll('img')) { let n = 3; m.fetchPriority = 'low'; m.onerror = () => { if (n-- > 0) setTimeout(() => m.src = m.dataset.src + '?' + n, 3000); }; m.src = m.dataset.src; } };      /* 小图等第一眼的画面出来再下载，不抢网速 */
+function label(id) { const r = ROOM.get(id); $('name').textContent = r.name; sub(''); $('bNight').hidden = !r.night; for (const b of $('strip').children) { const on = b.dataset.id === id; b.setAttribute('aria-current', String(on)); if (on) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } for (const g of document.querySelectorAll('#plan .rm')) g.classList.toggle('on', g.dataset.id === id); }
+const sub = s => { const r = ROOM.get(move ? move.to : cur); $('sub').textContent = s || '02户型' + (r && r.area ? ' · ' + r.area + ' ㎡' : ''); };
+async function arrive(id, me) {
+  label(id); if (location.hash.slice(1) !== id) try { history.replaceState(null, '', '#' + id); } catch (e) { }
+  const r = ROOM.get(id), box = $('marks'); box.textContent = ''; ringIn = calm ? 1 : 0; r.links.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ROOM.get(k[0]).name; b.onclick = () => go(k[0], 'walk'); b.onpointerenter = () => { hover = i; dirty = true; }; b.onpointerleave = () => { hover = -1; dirty = true; }; box.append(b); }); dirty = true;
+  r.links.forEach(k => preCube(key(k[0], night)).catch(() => { }));
+  const kk = key(id, night), sig = (ctl = new AbortController()).signal, got = [], left = [0, 1, 2, 3, 4, 5]; let t = null, live = false, built = null, n = 0, bad = 0; have = 0; sub('高清加载中 0/6');
+  const pick = L => { const y = yaw * RAD, p = pitch * RAD, f = [Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)], v = i => (i & 1 ? -1 : 1) * f[i >> 1]; let b = 0; L.forEach((i, k) => { if (v(i) > v(L[b])) b = k; }); return L.splice(b, 1)[0]; };
+  const put = i => { face(t, i, fit(got[i], 0, got[i].naturalWidth)); got[i] = null; have++; dirty = true; };
+  const build = async () => {                          /* 第一张高清到了：没到的面先放放大的小图，慢慢淡入，之后到一张换一张 */
+    t = newCube(); for (let i = 0; i < 6; i++) { if (got[i]) put(i); else face(t, i, fit(strips.get(kk), i * 256, 256)); await beat(); if (me !== token) { gl.deleteTexture(t); return; } }
+    for (let i = 0; i < 6; i++) if (got[i]) put(i);
+    live = true; move = { to: id, tex: t, walk: false, t: 0, ms: 260, mix: 0, x: r.at[0], z: r.at[1], keep: true, tick(q) { this.mix = q; }, done() { texA = bigA = t; } }; dirty = true;
+  };
+  const work = async () => { while (left.length && me === token) { const i = pick(left); try { const m = await image(LOCAL ? 'data:image/jpeg;base64,' + (await localData(kk)).f[i] : panoUrl(kk, i), sig); if (me !== token) return; got[i] = m; if (++n < 6) sub('高清加载中 ' + n + '/6'); if (live) put(i); else if (!t) built = build(); } catch (e) { bad++; } } };
+  await Promise.all([work(), work()]); await built; if (me !== token) return; sub(bad ? '有几面没有加载出来，先看小图' : '');
+  if (LOCAL || (navigator.connection && navigator.connection.saveData)) return; await new Promise(q => setTimeout(q, 900));      /* 闲下来了，先把旁边两个房间下载好 */
+  for (const k of r.links.slice(0, 2)) for (const L = [0, 1, 2, 3, 4, 5]; L.length;) { if (me !== token) return; await grab(panoUrl(key(k[0], night), pick(L)), sig, true).catch(() => { }); }
+}
+
+/* ---------- 圆圈上的名字：跟着画面走 ---------- */
+function placeMarks() {
+  const r = ROOM.get(cur), box = $('marks'); if (!r || !box.children.length) return; const W = canvas.clientWidth, H = canvas.clientHeight, t = Math.tan(fovV() * RAD / 2), b = basis, L = [];
+  r.links.forEach((k, i) => { const el = box.children[i]; if (!el) return; const d = [k[1] - r.at[0], -EYE + 0.20 + 0.05 * Math.hypot(k[1] - r.at[0], k[2] - r.at[1]), k[2] - r.at[1]], z = d[0] * b.f[0] + d[1] * b.f[1] + d[2] * b.f[2]; if (z < 0.05) { el.style.visibility = 'hidden'; return; }
+    const x = (d[0] * b.r[0] + d[1] * b.r[1] + d[2] * b.r[2]) / z / (t * W / H), y = (d[0] * b.u[0] + d[1] * b.u[1] + d[2] * b.u[2]) / z / t; if (Math.abs(x) > 1.25 || Math.abs(y) > 1.25) { el.style.visibility = 'hidden'; return; }
+    L.push({ el, w: el.offsetWidth, h: el.offsetHeight, x: (x + 1) / 2 * W, y: (1 - y) / 2 * H - 14, z }); });
+  L.sort((p, q) => q.y - p.y); L.forEach((p, i) => { for (let n = 0; n < 4; n++) for (let j = 0; j < i; j++) { const q = L[j]; if (Math.abs(p.x - q.x) < (p.w + q.w) / 2 + 6 && Math.abs(p.y - q.y) < p.h + 6) p.y = q.y - p.h - 6; } p.el.style.visibility = ''; p.el.style.transform = 'translate(' + (p.x - p.w / 2).toFixed(1) + 'px,' + (p.y - p.h).toFixed(1) + 'px)'; });
+}
+function ringAt(px, py) {                             /* 屏幕上这一点对着地上哪个圆圈 */
+  const t = Math.tan(fovV() * RAD / 2), x = (px / canvas.clientWidth * 2 - 1) * t * canvas.clientWidth / canvas.clientHeight, y = (1 - py / canvas.clientHeight * 2) * t, b = basis; return ringDir([0, 1, 2].map(i => b.r[i] * x + b.u[i] * y + b.f[i]), 1.25);
+}
+function ringDir(d, k) { if (d[1] > -0.02 || !cur) return -1; const s = EYE / -d[1], r = ROOM.get(cur); let best = -1, bd = 9; r.links.forEach((q, i) => { const x = q[1] - r.at[0], z = q[2] - r.at[1], e = Math.hypot(d[0] * s - x, d[2] * s - z) / ringR(x, z); if (e < k && e < bd) { bd = e; best = i; } }); return best; }
+
+/* ---------- 拖动、捏合、滚轮、键盘 ---------- */
+const pts = new Map(); let down = null, pinch = 0;
+const degPx = () => fovV() / canvas.clientHeight;
+function turn(dx, dy) { const k = degPx(); if (gyro.on) { gyro.off -= dx * k; } else { yaw -= dx * k; pitch = clamp(pitch + dy * k, -88, 88); } dirty = true; }
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); spin = false; vYaw = vPitch = 0; if (pts.size === 1) down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false }; else { down = null; const [p, q] = [...pts.values()]; pinch = Math.hypot(p[0] - q[0], p[1] - q[1]) * zoom; } canvas.classList.add('drag'); });
+canvas.addEventListener('pointermove', e => {
+  const p = pts.get(e.pointerId); if (!p) { if (!move && !touch) { const h = ringAt(e.clientX, e.clientY); if (h !== hover) { hover = h; canvas.classList.toggle('hit', h >= 0); dirty = true; } } return; }
+  const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; zoom = clamp(pinch / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), 0.42, 1.25); turn(dx / 2, dy / 2); return; }
+  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7) down.moved = true;
+  if (!down || down.moved) { turn(dx, dy); const k = degPx(), n = Math.max(1, e.timeStamp - (canvas.last || e.timeStamp - 16)); vYaw = lerp(vYaw, -dx * k / n, 0.5); vPitch = lerp(vPitch, dy * k / n, 0.5); } canvas.last = e.timeStamp;
+});
+const up = e => { if (!pts.delete(e.pointerId)) return; canvas.classList.remove('drag'); if (e.type === 'pointerup' && down && !down.moved && performance.now() - down.t < 500) { if (split.on) { split.stop(); } else { const i = ringAt(e.clientX, e.clientY); if (i >= 0) go(ROOM.get(cur).links[i][0], 'walk'); } } if (performance.now() - (canvas.last || 0) > 90) vYaw = vPitch = 0; down = null; dirty = true; };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('wheel', e => { e.preventDefault(); spin = false; zoom = clamp(zoom * Math.exp(e.deltaY * 0.0011), 0.42, 1.25); dirty = true; }, { passive: false });
+const held = new Set(); addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { held.add(e.key); spin = false; dirty = true; e.preventDefault(); } if (e.key === 'Escape' && split.on) split.stop(); }); addEventListener('keyup', e => held.delete(e.key)); addEventListener('blur', () => held.clear());
+
+/* ---------- 跟着手机转（陀螺仪） ---------- */
+const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const qrot = (q, v) => { const [x, y, z, w] = q, ix = w * v[0] + y * v[2] - z * v[1], iy = w * v[1] + z * v[0] - x * v[2], iz = w * v[2] + x * v[1] - y * v[0], iw = -x * v[0] - y * v[1] - z * v[2]; return [ix * w - iw * x - iy * z + iz * y, iy * w - iw * y - iz * x + ix * z, iz * w - iw * z - ix * y + iy * x]; };
+const spinY = (v, deg) => { const a = deg * RAD, c = Math.cos(a), s = Math.sin(a); return [v[0] * c - v[2] * s, v[1], v[0] * s + v[2] * c]; };
+const basisOf = (q, off) => ({ f: spinY(qrot(q, [0, 0, -1]), off), r: spinY(qrot(q, [1, 0, 0]), off), u: spinY(qrot(q, [0, 1, 0]), off) });
+const gyro = {
+  on: false, q: null, off: 0, seen: false,
+  read(e) { if (e.alpha == null || e.beta == null) return; gyro.seen = true; if (!gyro.on) return; const x = e.beta * RAD / 2, y = e.alpha * RAD / 2, z = -e.gamma * RAD / 2, c1 = Math.cos(x), c2 = Math.cos(y), c3 = Math.cos(z), s1 = Math.sin(x), s2 = Math.sin(y), s3 = Math.sin(z), o = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * RAD / 2;
+    let q = [s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 - s1 * s2 * c3, c1 * c2 * c3 + s1 * s2 * s3]; q = qmul(qmul(q, [-Math.SQRT1_2, 0, 0, Math.SQRT1_2]), [0, 0, -Math.sin(o), Math.cos(o)]);
+    if (!gyro.q) { const f = qrot(q, [0, 0, -1]); gyro.off = yaw - Math.atan2(f[0], -f[2]) / RAD; } gyro.q = q; dirty = true; },
+  basis: () => basisOf(gyro.q, gyro.off),
+  async start() { const E = window.DeviceOrientationEvent; if (E && E.requestPermission && (await E.requestPermission().catch(() => 'no')) !== 'granted') { say('手机没有允许读取转动。关掉这个网页重新打开，再点一次“允许”', 7000); return false; } gyro.on = true; gyro.q = null; spin = false; $('bGyro').setAttribute('aria-pressed', 'true'); setTimeout(() => { if (gyro.on && !gyro.q) { if (split.on) split.stop(); else gyro.stop(); $('bGyro').hidden = $('bVR').hidden = true; say('这台手机用不了“跟着转”，用手指拖动就行', 6000); } }, 1500); return true; },
+  stop() { gyro.on = false; gyro.q = null; pitch = clamp(pitch, -88, 88); $('bGyro').setAttribute('aria-pressed', 'false'); dirty = true; }
+};
+if (window.DeviceOrientationEvent && touch && window.isSecureContext) { addEventListener('deviceorientation', gyro.read); const show = () => { $('bGyro').hidden = false; $('bVR').hidden = false; }; if (DeviceOrientationEvent.requestPermission) { if (window.top === window) show(); } else setTimeout(() => { if (gyro.seen) show(); }, 1200); }
+$('bGyro').onclick = () => gyro.on ? gyro.stop() : gyro.start();
+
+/* ---------- 眼镜：头戴式 VR 走 WebXR；普通手机左右分屏，放进手机 VR 眼镜。看着圆圈 1.5 秒就走过去 ---------- */
+const gaze = { on: false, t: 0, i: -1, look(f, dt) { const i = move && !move.keep ? -1 : ringDir(f, 1.7); if (i !== gaze.i) { gaze.i = i; gaze.t = 0; } hover = i; if (i >= 0 && (gaze.t += dt / 1500) >= 1) { gaze.t = 0; gaze.i = -1; go(ROOM.get(cur).links[i][0], 'walk'); } } };
+const split = { on: false, async start() { if (!gyro.on && !(await gyro.start())) return; split.on = gaze.on = true; document.body.className = 'bare'; say('把手机横过来，放进 VR 眼镜。看着圆圈 1.5 秒就走过去，点一下屏幕退出', 8000); full(true); resize(); }, stop() { split.on = gaze.on = false; hover = -1; document.body.className = ''; gyro.stop(); full(false); resize(); } };
+let xr = null;
+async function enterXR() {
+  const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local'] }); await gl.makeXRCompatible(); const layer = new XRWebGLLayer(s, gl); s.updateRenderState({ baseLayer: layer }); const ref = await s.requestReferenceSpace('local').catch(() => s.requestReferenceSpace('viewer')); xr = { s, off: null }; gaze.on = true; let last = 0;
+  s.addEventListener('end', () => { xr = null; gaze.on = false; hover = -1; gl.bindFramebuffer(gl.FRAMEBUFFER, null); resize(); requestAnimationFrame(frame); });
+  const loop = (t, f) => { if (!xr) return; s.requestAnimationFrame(loop); const pose = f.getViewerPose(ref), dt = Math.min(60, t - (last || t)); last = t; tickMove(dt); if (!pose) return; const o = q => [q.x, q.y, q.z, q.w]; if (xr.off == null) { const h = qrot(o(pose.transform.orientation), [0, 0, -1]); xr.off = yaw - Math.atan2(h[0], -h[2]) / RAD; } gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer); gaze.look(basisOf(o(pose.transform.orientation), xr.off).f, dt); ringIn = Math.min(1, ringIn + dt / 400);
+    for (const v of pose.views) { const p = layer.getViewport(v), m = v.projectionMatrix; draw({ x: p.x, y: p.y, w: p.width, h: p.height, basis: basisOf(o(v.transform.orientation), xr.off), scl: [1 / m[0], 1 / m[5]], off: [m[8], m[9]] }); } };
+  s.requestAnimationFrame(loop);
+}
+if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) { $('bVR').hidden = false; $('bVR').onclick = () => enterXR().catch(() => sub('没有连上 VR 眼镜')); } }, () => { });
+$('bVR').onclick = () => split.start();
+
+/* ---------- 按钮、房间条、平面图 ---------- */
+const root = document.documentElement, canFull = root.requestFullscreen || root.webkitRequestFullscreen; $('bFull').hidden = !canFull || (window.top !== window && !document.fullscreenEnabled);
+const full = on => { try { const p = on ? (canFull && canFull.call(root)) : document.fullscreenElement && document.exitFullscreen(); if (p && p.catch) p.catch(() => { }); if (on && screen.orientation && screen.orientation.lock) setTimeout(() => { if (split.on) screen.orientation.lock('landscape').catch(() => { }); }, 300); } catch (e) { } };
+$('bFull').onclick = () => full(!document.fullscreenElement); document.addEventListener('fullscreenchange', () => { $('bFull').setAttribute('aria-pressed', String(!!document.fullscreenElement)); if (!document.fullscreenElement && split.on) split.stop(); });
+if (window.top === window) $('tools').className = 'col';
+$('bNight').onclick = () => { night = !night; $('bNight').setAttribute('aria-pressed', String(night)); small.size && go(cur, 'night'); };
+const showPlan = on => { $('plan').hidden = !on; if (on && innerWidth < 1000) $('tip').className = 'off'; $('bPlan').setAttribute('aria-pressed', String(on)); dirty = true; }; $('bPlan').onclick = () => showPlan($('plan').hidden);
+$('strip').innerHTML = DATA.rooms.map(r => '<button type="button" data-id="' + r.id + '"><img alt="" data-src="' + DATA.dir + 'th/' + r.id + '.' + DATA.ext + '"><span>' + r.name + '</span></button>').join(''); $('strip').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.id, 'jump'); };
+{ const P = DATA.plan; $('plan').innerHTML = '<svg viewBox="' + P.view.join(' ') + '" role="img">' + DATA.rooms.map(r => '<g class="rm" data-id="' + r.id + '"><title>' + r.name + '</title>' + r.poly.map(q => '<rect x="' + q[0] + '" y="' + q[1] + '" width="' + (q[2] - q[0]) + '" height="' + (q[3] - q[1]) + '"/>').join('') + '</g>').join('') + '<path class="g" d="' + P.glass + '"/><path class="w" d="' + P.wall + '"/><g id="me"><path d="M0 0L-95 -190A212 212 0 0 1 95 -190Z" fill="#c4502e" opacity=".38"/><circle r="34" fill="#c4502e" stroke="#fff" stroke-width="12"/></g>' + DATA.rooms.map(r => r.tag.map((s, i) => '<text x="' + r.lab[0] + '" y="' + (r.lab[1] + 25 + (i - (r.tag.length - 1) / 2) * 72) + '">' + s + '</text>').join('')).join('') + '</svg>'; $('plan').onclick = e => { const g = e.target.closest('.rm'); if (g) go(g.dataset.id, 'jump'); }; }
+const me = document.getElementById('me');
+$('strip').addEventListener('wheel', e => { if (!e.deltaX) { $('strip').scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (ROOM.has(id) && id !== cur) go(id, 'jump'); });
+
+/* ---------- 每一帧 ---------- */
+function resize() { const d = Math.min(devicePixelRatio || 1, 2.5), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (!xr && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; } dirty = true; }
+new ResizeObserver(resize).observe(canvas);
+function tickMove(dt) { if (!move) return; const m = move; m.t = Math.min(1, m.t + dt / m.ms); m.tick(m.t); if (m.t >= 1) { move = null; m.done(); } dirty = true; }
+let last = 0;
+function frame(t) {
+  if (xr) return; requestAnimationFrame(frame); const dt = Math.min(60, t - (last || t)); last = t; if (!ready || gl.isContextLost()) return;
+  tickMove(dt);
+  if (held.size) { const v = dt * 0.06; yaw += ((held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0)) * v; pitch = clamp(pitch + ((held.has('ArrowUp') ? 1 : 0) - (held.has('ArrowDown') ? 1 : 0)) * v, -88, 88); dirty = true; }
+  if (!pts.size && (Math.abs(vYaw) > 0.0008 || Math.abs(vPitch) > 0.0008) && !gyro.on) { yaw += vYaw * dt; pitch = clamp(pitch + vPitch * dt, -88, 88); const k = Math.pow(0.0035, dt / 1000); vYaw *= k; vPitch *= k; dirty = true; }
+  if (spin && !document.hidden) { yaw += dt * 0.0042; dirty = true; }
+  if ((!move || move.keep) && ringIn < 1) { ringIn = Math.min(1, ringIn + dt / 420); dirty = true; }
+  if (gaze.on && basis) { gaze.look(basis.f, dt); dirty = true; }
+  if (!dirty) return; dirty = false; setBasis();
+  if (split.on) { const w = canvas.width >> 1; for (const x of [0, w]) draw({ x, y: 0, w, h: canvas.height, basis }); } else { draw(); placeMarks(); }
+  const r = ROOM.get(cur), x = move && move.walk ? move.x : r.at[0], z = move && move.walk ? move.z : r.at[1]; me.setAttribute('transform', 'translate(' + (x * 100).toFixed(0) + ' ' + (z * 100).toFixed(0) + ') rotate(' + yaw.toFixed(1) + ')');
+}
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; }); canvas.addEventListener('webglcontextrestored', () => location.reload());
+if (!gl) $('bootMsg').textContent = '这个浏览器打不开全景画面，换 Chrome、Edge 或 Safari 试试'; else { setup(); resize(); showPlan(innerWidth >= 1000 && innerHeight >= 640); const h = location.hash.slice(1); go(ROOM.has(h) ? h : 'living', 'first'); requestAnimationFrame(frame); }
+window.VR = { go, _move: () => move, get state() { return { cur, yaw, pitch, zoom, moving: !!move, hq: have === 6 && !!bigA && texA === bigA, have, night, gyro: gyro.on, split: split.on, hover }; }, look(y, p) { yaw = y; pitch = p == null ? pitch : p; spin = false; dirty = true; } };      /* 给测试用 */
+}
+</script>
+</body>
+</html>
